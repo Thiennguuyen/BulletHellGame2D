@@ -31,7 +31,13 @@ export class BulletSystem extends Component {
         this.bullets.push({ node, velocity, radius, damage });
     }
 
-    /** Được GameplayScene gọi mỗi frame; ngừng gọi là đạn đứng yên. */
+    /** Thu hồi toàn bộ đạn đang bay (dùng khi bắt đầu trận mới). */
+    public clear(): void {
+        for (const bullet of this.bullets) this.pool.put(bullet.node);
+        this.bullets.length = 0;
+    }
+
+    /** Được GameController gọi mỗi frame; ngừng gọi là đạn đứng yên. */
     public tick(dt: number, targets: TargetRegistry): void {
         const halfWidth = GameConfig.arena.width / 2;
         const halfHeight = GameConfig.arena.height / 2;

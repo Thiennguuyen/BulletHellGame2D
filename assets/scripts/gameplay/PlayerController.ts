@@ -36,11 +36,18 @@ export class PlayerController extends Component implements Target {
         return !this.health.isDead;
     }
 
+    /** Đăng ký callback một lần khi scene khởi tạo. */
     public init(events: PlayerEvents): void {
         this.events = events;
+    }
+
+    /** Đưa người chơi về trạng thái đầu trận (vị trí, máu, vận tốc). */
+    public reset(): void {
+        this.node.setPosition(0, 0, 0);
         this.velocity.set(0, 0);
+        this.cooldown = 0;
         this.health = new Health(GameConfig.player.maxHp);
-        events.onHpChanged(this.health.current, this.health.max);
+        this.events?.onHpChanged(this.health.current, this.health.max);
     }
 
     public takeDamage(amount: number): void {

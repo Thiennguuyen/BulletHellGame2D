@@ -21,7 +21,7 @@
     "_active": true,
     "_components": [],
     "_prefab": {
-      "__id__": 81
+      "__id__": 85
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -52,7 +52,7 @@
     },
     "autoReleaseAssets": false,
     "_globals": {
-      "__id__": 82
+      "__id__": 86
     },
     "_id": "d9ac7b84-0aaa-413c-ab8b-ec8b3af4387e"
   },
@@ -90,21 +90,24 @@
       },
       {
         "__id__": 51
+      },
+      {
+        "__id__": 76
+      },
+      {
+        "__id__": 79
       }
     ],
     "_active": true,
     "_components": [
       {
-        "__id__": 77
+        "__id__": 82
       },
       {
-        "__id__": 78
+        "__id__": 83
       },
       {
-        "__id__": 79
-      },
-      {
-        "__id__": 80
+        "__id__": 84
       }
     ],
     "_prefab": null,
@@ -1765,9 +1768,6 @@
     "_components": [
       {
         "__id__": 75
-      },
-      {
-        "__id__": 76
       }
     ],
     "_prefab": null,
@@ -2676,14 +2676,179 @@
     "_id": "dbFAlr8X5KP6jcc7+R9ksD"
   },
   {
+    "__type__": "cc.Node",
+    "_name": "GameController",
+    "_objFlags": 0,
+    "_parent": {
+      "__id__": 2
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 77
+      },
+      {
+        "__id__": 78
+      }
+    ],
+    "_prefab": null,
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": "9fEbeiQbtAhaSL0EmejPfD"
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 76
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 100,
+      "height": 100
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": "7aJSmqEqpL7ZfJkeyr0JQB"
+  },
+  {
+    "__type__": "ea6a3OK3VJGdbbSFzqLfn+j",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 76
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "player": {
+      "__id__": 23
+    },
+    "playerBullets": {
+      "__id__": 35
+    },
+    "enemyBullets": {
+      "__id__": 41
+    },
+    "spawner": {
+      "__id__": 38
+    },
+    "joystick": {
+      "__id__": 24
+    },
+    "_id": "1a9IKifkFDZJN1Ma7m2wWz"
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "GameOverView",
+    "_objFlags": 0,
+    "_parent": {
+      "__id__": 2
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 80
+      },
+      {
+        "__id__": 81
+      }
+    ],
+    "_prefab": null,
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": "f4Dvbfv09PPoyexFvtal3o"
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 79
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 100,
+      "height": 100
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": "02m5HCl4BDCZHH9jsSvFag"
+  },
+  {
     "__type__": "3c62dS4x+9Pc58SUZcWl0ou",
     "_name": "",
     "_objFlags": 0,
     "node": {
-      "__id__": 51
+      "__id__": 79
     },
     "_enabled": true,
     "__prefab": null,
+    "panel": {
+      "__id__": 51
+    },
     "resultLabel": {
       "__id__": 60
     },
@@ -2693,7 +2858,7 @@
     "menuButton": {
       "__id__": 74
     },
-    "_id": "fcg/E8SJ5I0pu1umAiOVAS"
+    "_id": "22gJW2/JxEy45LOclzqbK2"
   },
   {
     "__type__": "cc.UITransform",
@@ -2761,38 +2926,6 @@
     "_id": "c5V1EV8IpMtrIvY1OE9t2u"
   },
   {
-    "__type__": "94356MvbIxAEJ+VrifKwaP6",
-    "_name": "",
-    "_objFlags": 0,
-    "node": {
-      "__id__": 2
-    },
-    "_enabled": true,
-    "__prefab": null,
-    "hud": {
-      "__id__": 50
-    },
-    "gameOver": {
-      "__id__": 76
-    },
-    "player": {
-      "__id__": 23
-    },
-    "playerBullets": {
-      "__id__": 35
-    },
-    "joystick": {
-      "__id__": 24
-    },
-    "spawner": {
-      "__id__": 38
-    },
-    "enemyBullets": {
-      "__id__": 41
-    },
-    "_id": "56m+s1xINES7sLBP/CDxED"
-  },
-  {
     "__type__": "cc.PrefabInfo",
     "root": null,
     "asset": null,
@@ -2803,22 +2936,22 @@
   {
     "__type__": "cc.SceneGlobals",
     "ambient": {
-      "__id__": 83
-    },
-    "shadows": {
-      "__id__": 84
-    },
-    "_skybox": {
-      "__id__": 85
-    },
-    "fog": {
-      "__id__": 86
-    },
-    "octree": {
       "__id__": 87
     },
-    "lightProbeInfo": {
+    "shadows": {
       "__id__": 88
+    },
+    "_skybox": {
+      "__id__": 89
+    },
+    "fog": {
+      "__id__": 90
+    },
+    "octree": {
+      "__id__": 91
+    },
+    "lightProbeInfo": {
+      "__id__": 92
     },
     "bakedWithStationaryMainLight": false,
     "bakedWithHighpLightmap": false

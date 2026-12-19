@@ -24,6 +24,18 @@ export class EnemySpawner extends Component {
         this.registry = registry;
     }
 
+    /** Xoá toàn bộ kẻ địch và đưa bộ sinh về trạng thái đầu trận. */
+    public reset(): void {
+        for (const enemy of this.enemies) {
+            this.registry.remove(enemy);
+            enemy.node.active = false; // Ẩn ngay, node sẽ bị huỷ cuối frame.
+            enemy.node.destroy();
+        }
+        this.enemies.length = 0;
+        this.countdown = GameConfig.spawn.firstDelaySeconds;
+        this.shootingUnlocked = false;
+    }
+
     /** elapsed: số giây trận đấu đã trôi qua. */
     public tick(dt: number, elapsed: number, context: EnemyContext): void {
         this.removeDead();

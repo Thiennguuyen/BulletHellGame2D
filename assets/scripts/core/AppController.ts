@@ -4,7 +4,10 @@ import { SceneName } from './SceneName';
 
 const { ccclass } = _decorator;
 
-/** Điều phối luồng ứng dụng (chuyển scene). */
+/**
+ * Điều phối luồng ứng dụng (chuyển scene).
+ * Chơi lại không đi qua đây: GameController tự reset trận trong cùng scene Gameplay.
+ */
 @ccclass('AppController')
 export class AppController extends Singleton {
     private isLoading = false;
@@ -13,7 +16,7 @@ export class AppController extends Singleton {
         this.loadScene(SceneName.MainMenu);
     }
 
-    /** Dùng cho cả Play và Restart: nạp lại scene Gameplay để reset trận. */
+    /** Vào trận từ MainMenu. */
     public startGame(): void {
         this.loadScene(SceneName.Gameplay);
     }
