@@ -1,4 +1,4 @@
-import { _decorator, Component, Label } from 'cc';
+import { _decorator, Component, Label, Node } from 'cc';
 import { GameEvent, gameEvents } from '../core/GameEvents';
 
 const { ccclass, property } = _decorator;
@@ -9,8 +9,9 @@ export class HudView extends Component {
     @property(Label)
     private timeLabel: Label = null!;
 
-    @property(Label)
-    private hpLabel: Label = null!;
+    /** Phần ruột của thanh máu; anchor X = 0 để co dần về bên trái. */
+    @property(Node)
+    private hpFill: Node = null!;
 
     onLoad() {
         gameEvents.on(GameEvent.TimeChanged, this.setTime, this);
@@ -27,6 +28,7 @@ export class HudView extends Component {
     }
 
     private setHp(current: number, max: number): void {
-        this.hpLabel.string = `HP ${current}/${max}`;
+        const ratio = Math.max(0, Math.min(1, current / max));
+        this.hpFill.setScale(ratio, 1, 1);
     }
 }
