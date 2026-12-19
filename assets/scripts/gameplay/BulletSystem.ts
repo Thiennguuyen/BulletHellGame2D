@@ -35,14 +35,17 @@ export class BulletSystem extends Component {
     public tick(dt: number, targets: TargetRegistry): void {
         const halfWidth = GameConfig.arena.width / 2;
         const halfHeight = GameConfig.arena.height / 2;
+        const previous = new Vec3();
         const next = new Vec3();
 
         for (let i = this.bullets.length - 1; i >= 0; i--) {
             const bullet = this.bullets[i];
-            Vec3.scaleAndAdd(next, bullet.node.position, bullet.velocity, dt);
+            previous.set(bullet.node.position);
+            Vec3.scaleAndAdd(next, previous, bullet.velocity, dt);
             bullet.node.setPosition(next);
 
-            const target = targets.findHit(next, bullet.radius);
+            // Kiểm tra cả đoạn previous -> next để đạn nhanh không xuyên qua mục tiêu.
+            const target = targets.findHit(previous, next, bullet.radius);
             if (target) target.takeDamage(bullet.damage);
 
             const outside = Math.abs(next.x) > halfWidth || Math.abs(next.y) > halfHeight;
