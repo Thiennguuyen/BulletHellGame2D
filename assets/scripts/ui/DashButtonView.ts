@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, Sprite } from 'cc';
+import { _decorator, Component, Node, Sprite, sys } from 'cc';
 import { GameEvent, gameEvents } from '../core/GameEvents';
 
 const { ccclass, property } = _decorator;
@@ -17,11 +17,16 @@ export class DashButtonView extends Component {
     @property(Node)
     private readyMark: Node = null!;
 
+    /** Nhãn phím tắt phía trên nút (chỉ có ý nghĩa với bàn phím, nên ẩn trên điện thoại). */
+    @property(Node)
+    private keyHint: Node = null!;
+
     onLoad() {
         this.node.on(Node.EventType.TOUCH_START, this.onTouch, this);
         gameEvents.on(GameEvent.DashCooldownChanged, this.onCooldownChanged, this);
         gameEvents.on(GameEvent.MatchStarted, this.show, this);
         gameEvents.on(GameEvent.MatchEnded, this.hide, this);
+        this.keyHint.active = !sys.isMobile;
     }
 
     onDestroy() {
