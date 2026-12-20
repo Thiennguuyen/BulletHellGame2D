@@ -1,11 +1,13 @@
-import { _decorator, Component, EventTouch, game, Game, Node, UITransform, Vec2, Vec3 } from 'cc';
+import { _decorator, Component, EventTouch, game, Game, Node, UITransform, Vec2, Vec3, Widget } from 'cc';
 import { GameConfig } from '../config/GameConfig';
 
 const { ccclass, property } = _decorator;
 
 /**
  * Joystick ảo kiểu "nổi": chạm vào đâu trong vùng thì joystick hiện ở đó,
- * thả tay thì quay về vị trí nghỉ. Node gắn component này là vùng nhận chạm.
+ * thả tay thì quay về vị trí nghỉ. Node gắn component này là vùng nhận chạm
+ * (nên cho phủ kín màn hình bằng Widget). Vị trí nghỉ của base do Widget của
+ * base quyết định, nên luôn bám đúng góc màn hình dù đổi kích thước.
  */
 @ccclass('VirtualJoystick')
 export class VirtualJoystick extends Component {
@@ -15,7 +17,6 @@ export class VirtualJoystick extends Component {
     @property(Node)
     private knob: Node = null!;
 
-    private readonly home = new Vec3();
     private readonly direction = new Vec2();
     private touchId: number | null = null;
 
@@ -25,12 +26,17 @@ export class VirtualJoystick extends Component {
     }
 
     onLoad() {
-        this.home.set(this.base.position);
         this.node.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
         this.node.on(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
         this.node.on(Node.EventType.TOUCH_END, this.onTouchEnd, this);
         this.node.on(Node.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
         game.on(Game.EVENT_HIDE, this.release, this);
+    }
+
+    start() {
+        // Căn vùng chạm trước rồi mới căn base (base căn theo kích thước vùng chạm).
+        this.getComponent(Widget)?.updateAlignment();
+        this.base.getComponent(Widget)?.updateAlignment();
     }
 
     onDestroy() {
@@ -73,7 +79,8 @@ export class VirtualJoystick extends Component {
     private release(): void {
         this.touchId = null;
         this.direction.set(0, 0);
-        this.base.setPosition(this.home);
+        // Đưa base về chỗ Widget quy định (góc màn hình hiện tại).
+        this.base.getComponent(Widget)?.updateAlignment();
         this.knob.setPosition(Vec3.ZERO);
     }
 
