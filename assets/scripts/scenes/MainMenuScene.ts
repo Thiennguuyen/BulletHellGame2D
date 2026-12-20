@@ -1,4 +1,4 @@
-import { _decorator, Button, Component } from 'cc';
+import { _decorator, Button, Component, profiler } from 'cc';
 import { AppController } from '../core/AppController';
 
 const { ccclass, property } = _decorator;
@@ -8,6 +8,11 @@ const { ccclass, property } = _decorator;
 export class MainMenuScene extends Component {
     @property(Button)
     private playButton: Button = null!;
+
+    onLoad() {
+        // Bản debug của Cocos tự bật bảng thống kê FPS; MainMenu là scene đầu nên tắt ở đây.
+        profiler.hideStats();
+    }
 
     start() {
         this.playButton.node.on(Button.EventType.CLICK, this.onPlay, this);
