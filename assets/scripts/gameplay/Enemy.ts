@@ -1,4 +1,5 @@
-import { Component, Vec3 } from 'cc';
+import { Component, Sprite, Vec3 } from 'cc';
+import { GameEvent, gameEvents } from '../core/GameEvents';
 import { BulletSystem } from './BulletSystem';
 import { Health } from './Health';
 import type { PlayerController } from './PlayerController';
@@ -34,8 +35,13 @@ export abstract class Enemy extends Component implements Target {
     public takeDamage(amount: number): void {
         if (!this.health || this.health.isDead) return;
         this.health.damage(amount);
-        // Ẩn ngay; EnemySpawner sẽ huỷ node ở frame sau.
-        if (this.health.isDead) this.node.active = false;
+        if (this.health.isDead) {
+            // Gửi kèm màu của kẻ địch để hiệu ứng nổ cùng màu với nó.
+            const color = this.getComponent(Sprite)?.color.clone();
+            gameEvents.emit(GameEvent.EnemyDied, this.node.position.clone(), color);
+            // Ẩn ngay; EnemySpawner sẽ huỷ node ở frame sau.
+            this.node.active = false;
+        }
     }
 
     public abstract tick(dt: number, context: EnemyContext): void;

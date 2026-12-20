@@ -14,6 +14,16 @@ export enum GameEvent {
     RestartRequested = 'restart-requested',
     /** UI yêu cầu về menu chính. */
     MenuRequested = 'menu-requested',
+
+    // Sự kiện phục vụ âm thanh và hiệu ứng. Vị trí là toạ độ cục bộ của Canvas.
+    /** Một viên đạn được bắn. Tham số: position (Vec3), playerOwned (boolean). */
+    BulletFired = 'bullet-fired',
+    /** Một viên đạn trúng mục tiêu. Tham số: position (Vec3), playerOwned (boolean). */
+    BulletHit = 'bullet-hit',
+    /** Kẻ địch chết. Tham số: position (Vec3), color (Color, màu của kẻ địch). */
+    EnemyDied = 'enemy-died',
+    /** Người chơi bị mất máu. Tham số: position (Vec3). */
+    PlayerDamaged = 'player-damaged',
 }
 
 /**

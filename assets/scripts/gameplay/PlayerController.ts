@@ -1,5 +1,6 @@
 import { _decorator, Component, EventKeyboard, game, Game, input, Input, KeyCode, math, Vec2, Vec3 } from 'cc';
 import { GameConfig } from '../config/GameConfig';
+import { GameEvent, gameEvents } from '../core/GameEvents';
 import { BulletSystem } from './BulletSystem';
 import { Health } from './Health';
 import { Target, TargetRegistry } from './TargetRegistry';
@@ -53,6 +54,7 @@ export class PlayerController extends Component implements Target {
     public takeDamage(amount: number): void {
         if (this.health.isDead) return;
         this.health.damage(amount);
+        gameEvents.emit(GameEvent.PlayerDamaged, this.node.position.clone());
         this.events?.onHpChanged(this.health.current, this.health.max);
         if (this.health.isDead) this.events?.onDied();
     }

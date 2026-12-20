@@ -1,5 +1,6 @@
 import { _decorator, Component, instantiate, Node, NodePool, Prefab, Vec3 } from 'cc';
 import { GameConfig } from '../config/GameConfig';
+import { GameEvent, gameEvents } from '../core/GameEvents';
 import { TargetRegistry } from './TargetRegistry';
 
 const { ccclass, property } = _decorator;
@@ -17,6 +18,10 @@ export class BulletSystem extends Component {
     @property(Prefab)
     private bulletPrefab: Prefab = null!;
 
+    /** true: đạn của người chơi, false: đạn của kẻ địch (dùng cho âm thanh và hiệu ứng). */
+    @property
+    private playerOwned = true;
+
     private readonly pool = new NodePool();
     private readonly bullets: Bullet[] = [];
 
@@ -29,6 +34,7 @@ export class BulletSystem extends Component {
         node.setPosition(from);
         this.node.addChild(node);
         this.bullets.push({ node, velocity, radius, damage });
+        gameEvents.emit(GameEvent.BulletFired, new Vec3(from), this.playerOwned);
     }
 
     /** Thu hồi toàn bộ đạn đang bay (dùng khi bắt đầu trận mới). */
@@ -52,7 +58,10 @@ export class BulletSystem extends Component {
 
             // Kiểm tra cả đoạn previous -> next để đạn nhanh không xuyên qua mục tiêu.
             const target = targets.findHit(previous, next, bullet.radius);
-            if (target) target.takeDamage(bullet.damage);
+            if (target) {
+                target.takeDamage(bullet.damage);
+                gameEvents.emit(GameEvent.BulletHit, new Vec3(next), this.playerOwned);
+            }
 
             const outside = Math.abs(next.x) > halfWidth || Math.abs(next.y) > halfHeight;
             if (target || outside) {
