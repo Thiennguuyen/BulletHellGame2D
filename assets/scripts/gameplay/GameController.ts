@@ -22,7 +22,7 @@ enum GameState {
  *
  * Giao tiếp với UI qua gameEvents:
  *  - phát: MatchStarted, MatchEnded, TimeChanged, HpChanged
- *  - nghe: RestartRequested, MenuRequested
+ *  - nghe: RestartRequested, MenuRequested, DashRequested
  *
  * Đây là vòng lặp duy nhất của trận. Khi trận kết thúc không gì được tick
  * nữa nên người chơi, địch và đạn đều đứng yên.
@@ -59,6 +59,7 @@ export class GameController extends Component {
     onLoad() {
         gameEvents.on(GameEvent.RestartRequested, this.onRestartRequested, this);
         gameEvents.on(GameEvent.MenuRequested, this.onMenuRequested, this);
+        gameEvents.on(GameEvent.DashRequested, this.onDashRequested, this);
     }
 
     start() {
@@ -120,5 +121,10 @@ export class GameController extends Component {
 
     private onMenuRequested(): void {
         AppController.getInstance().goToMainMenu();
+    }
+
+    /** Nút hoặc phím lướt chỉ có tác dụng khi trận đang chạy. */
+    private onDashRequested(): void {
+        if (this.isPlaying) this.player.tryDash();
     }
 }

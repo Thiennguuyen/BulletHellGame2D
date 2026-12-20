@@ -1,6 +1,7 @@
 /**
  * Mọi âm thanh trong game được gọi bằng id này, không bao giờ bằng đường dẫn
- * hay AudioClip. Thêm âm thanh mới: thêm id ở đây và khai báo ở AudioConfig.
+ * hay AudioClip. Thêm âm thanh mới: thêm id ở đây rồi thêm một mục vào danh sách
+ * sounds của prefab AudioManager (kéo clip vào).
  */
 export enum AudioId {
     MusicMenu = 'music_menu',
@@ -11,6 +12,7 @@ export enum AudioId {
     SfxHit = 'sfx_hit',
     SfxExplode = 'sfx_explode',
     SfxPlayerHurt = 'sfx_player_hurt',
+    SfxDash = 'sfx_dash',
 
     JingleWin = 'jingle_win',
     JingleLose = 'jingle_lose',

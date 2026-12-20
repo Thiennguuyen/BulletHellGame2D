@@ -6,13 +6,24 @@ export const GameConfig = {
         radius: 20,
         maxHp: 100,
         moveSpeed: 300,
-        /** Thời gian tăng/giảm tốc từ đứng yên tới tốc độ tối đa. */
-        accelerationSeconds: 0.1,
+        /** Thời gian tăng/giảm tốc từ đứng yên tới tốc độ tối đa (đổi hướng thì tức thì). */
+        accelerationSeconds: 0.06,
+        /** Khi bắt đầu chạy, tốc độ khởi điểm bằng tỉ lệ này của tốc độ tối đa (0 = tăng từ đứng yên). */
+        startSpeedRatio: 0.7,
         attackRange: 350,
         fireIntervalSeconds: 0.3,
         bulletSpeed: 600,
         bulletRadius: 6,
         bulletDamage: 10,
+        /** Lướt nhanh theo hướng đang đi (hoặc hướng nhìn gần nhất nếu đứng yên). */
+        dash: {
+            /** Tốc độ khi lướt. Quãng đường = speed * durationSeconds (ở đây 135). */
+            speed: 900,
+            durationSeconds: 0.15,
+            cooldownSeconds: 1.5,
+            /** true: không nhận sát thương và đạn xuyên qua trong lúc lướt. */
+            invulnerable: true,
+        },
     },
     joystick: { radius: 70, deadZone: 0.12 },
     spawn: {

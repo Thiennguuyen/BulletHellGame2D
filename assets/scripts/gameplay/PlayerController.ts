@@ -13,7 +13,10 @@ export interface PlayerEvents {
     onDied(): void;
 }
 
-/** Di chuyển (joystick, hoặc WASD / phím mũi tên), máu và tự bắn. */
+/** Phím lướt trên bàn phím. */
+const DASH_KEYS = [KeyCode.SPACE, KeyCode.SHIFT_LEFT];
+
+/** Di chuyển (joystick, hoặc WASD / phím mũi tên), lướt, máu và tự bắn. */
 @ccclass('PlayerController')
 export class PlayerController extends Component implements Target {
     @property(VirtualJoystick)
@@ -24,6 +27,12 @@ export class PlayerController extends Component implements Target {
     private health = new Health(GameConfig.player.maxHp);
     private events: PlayerEvents | null = null;
     private cooldown = 0;
+
+    /** Hướng nhìn gần nhất, dùng khi lướt lúc đứng yên. */
+    private readonly facing = new Vec2(1, 0);
+    private readonly dashDirection = new Vec2();
+    private dashTimeLeft = 0;
+    private dashCooldownLeft = 0;
 
     public get position(): Readonly<Vec3> {
         return this.node.position;
@@ -37,6 +46,15 @@ export class PlayerController extends Component implements Target {
         return !this.health.isDead;
     }
 
+    public get isDashing(): boolean {
+        return this.dashTimeLeft > 0;
+    }
+
+    /** Đang lướt (và cấu hình cho phép bất tử) thì đạn đi xuyên qua. */
+    public get isHittable(): boolean {
+        return !(this.isDashing && GameConfig.player.dash.invulnerable);
+    }
+
     /** Đăng ký callback một lần khi scene khởi tạo. */
     public init(events: PlayerEvents): void {
         this.events = events;
@@ -46,20 +64,47 @@ export class PlayerController extends Component implements Target {
     public reset(): void {
         this.node.setPosition(0, 0, 0);
         this.velocity.set(0, 0);
+        this.facing.set(1, 0);
         this.cooldown = 0;
+        this.dashTimeLeft = 0;
+        this.dashCooldownLeft = 0;
+        gameEvents.emit(GameEvent.DashCooldownChanged, 1);
         this.health = new Health(GameConfig.player.maxHp);
         this.events?.onHpChanged(this.health.current, this.health.max);
     }
 
     public takeDamage(amount: number): void {
-        if (this.health.isDead) return;
+        if (this.health.isDead || !this.isHittable) return;
         this.health.damage(amount);
         gameEvents.emit(GameEvent.PlayerDamaged, this.node.position.clone());
         this.events?.onHpChanged(this.health.current, this.health.max);
         if (this.health.isDead) this.events?.onDied();
     }
 
+    /** Bắt đầu lướt nếu đang sẵn sàng. Trả về true khi lướt thật. */
+    public tryDash(): boolean {
+        if (this.health.isDead || this.isDashing || this.dashCooldownLeft > 0) return false;
+
+        const { dash } = GameConfig.player;
+        const wanted = this.readInput();
+        if (wanted.lengthSqr() > 0) this.dashDirection.set(wanted).normalize();
+        else this.dashDirection.set(this.facing);
+
+        this.dashTimeLeft = dash.durationSeconds;
+        this.dashCooldownLeft = dash.cooldownSeconds;
+        gameEvents.emit(GameEvent.DashCooldownChanged, 0);
+
+        const from = this.node.position.clone();
+        const to = this.clampToArena(
+            from.x + this.dashDirection.x * dash.speed * dash.durationSeconds,
+            from.y + this.dashDirection.y * dash.speed * dash.durationSeconds,
+        );
+        gameEvents.emit(GameEvent.PlayerDashed, from, to);
+        return true;
+    }
+
     public tick(dt: number, targets: TargetRegistry, bullets: BulletSystem): void {
+        this.tickDashCooldown(dt);
         this.move(dt);
         this.autoShoot(dt, targets, bullets);
     }
@@ -76,18 +121,38 @@ export class PlayerController extends Component implements Target {
         game.off(Game.EVENT_HIDE, this.releaseKeys, this);
     }
 
+    private tickDashCooldown(dt: number): void {
+        if (this.dashCooldownLeft <= 0) return;
+        const { cooldownSeconds } = GameConfig.player.dash;
+        this.dashCooldownLeft = Math.max(0, this.dashCooldownLeft - dt);
+        gameEvents.emit(GameEvent.DashCooldownChanged, 1 - this.dashCooldownLeft / cooldownSeconds);
+    }
+
     private move(dt: number): void {
-        const { arena, player } = GameConfig;
-        this.accelerate(this.readInput().multiplyScalar(player.moveSpeed), dt);
+        const { player } = GameConfig;
+        const input = this.readInput();
+        if (input.lengthSqr() > 0) this.facing.set(input).normalize();
+
+        if (this.isDashing) {
+            this.velocity.set(this.dashDirection).multiplyScalar(player.dash.speed);
+            this.dashTimeLeft = Math.max(0, this.dashTimeLeft - dt);
+            // Hết lướt thì quay về tốc độ chạy thường để không bị khựng.
+            if (this.dashTimeLeft === 0) this.velocity.set(this.dashDirection).multiplyScalar(player.moveSpeed);
+        } else {
+            this.accelerate(input.multiplyScalar(player.moveSpeed), dt);
+        }
         if (this.velocity.lengthSqr() === 0) return;
 
+        const { x, y } = this.node.position;
+        const next = this.clampToArena(x + this.velocity.x * dt, y + this.velocity.y * dt);
+        this.node.setPosition(next.x, next.y);
+    }
+
+    private clampToArena(x: number, y: number): Vec2 {
+        const { arena, player } = GameConfig;
         const limitX = arena.width / 2 - player.radius;
         const limitY = arena.height / 2 - player.radius;
-        const { x, y } = this.node.position;
-        this.node.setPosition(
-            math.clamp(x + this.velocity.x * dt, -limitX, limitX),
-            math.clamp(y + this.velocity.y * dt, -limitY, limitY),
-        );
+        return new Vec2(math.clamp(x, -limitX, limitX), math.clamp(y, -limitY, limitY));
     }
 
     /** Joystick được ưu tiên; không chạm thì dùng bàn phím. Độ dài kết quả 0..1. */
@@ -101,14 +166,27 @@ export class PlayerController extends Component implements Target {
         ).normalize();
     }
 
-    /** Đưa vận tốc dần về vận tốc mong muốn để chuyển động bớt giật. */
+    /**
+     * Đổi hướng tức thì, chỉ độ lớn tốc độ mới tăng/giảm dần. Nhờ vậy đảo chiều
+     * hay bẻ lái không phải đi qua tốc độ 0 (cảm giác khựng khi né đạn).
+     */
     private accelerate(desired: Vec2, dt: number): void {
-        const { moveSpeed, accelerationSeconds } = GameConfig.player;
+        const { moveSpeed, accelerationSeconds, startSpeedRatio } = GameConfig.player;
         const step = (moveSpeed / accelerationSeconds) * dt;
-        const change = desired.subtract(this.velocity);
-        const length = change.length();
-        if (length > step) change.multiplyScalar(step / length);
-        this.velocity.add(change);
+        const targetSpeed = desired.length();
+        const speed = this.velocity.length();
+
+        if (targetSpeed === 0) {
+            // Thả tay: giảm tốc giữ nguyên hướng đang trượt.
+            if (speed <= step) this.velocity.set(0, 0);
+            else this.velocity.multiplyScalar((speed - step) / speed);
+            return;
+        }
+
+        // Bắt đầu chạy từ một phần tốc độ tối đa thay vì từ 0.
+        const from = Math.max(speed, Math.min(targetSpeed, moveSpeed * startSpeedRatio));
+        const next = from < targetSpeed ? Math.min(targetSpeed, from + step) : Math.max(targetSpeed, from - step);
+        this.velocity.set(desired).multiplyScalar(next / targetSpeed);
     }
 
     private autoShoot(dt: number, targets: TargetRegistry, bullets: BulletSystem): void {
@@ -129,6 +207,7 @@ export class PlayerController extends Component implements Target {
 
     private onKeyDown(event: EventKeyboard): void {
         this.pressed.add(event.keyCode);
+        if (DASH_KEYS.includes(event.keyCode)) gameEvents.emit(GameEvent.DashRequested);
     }
 
     private onKeyUp(event: EventKeyboard): void {

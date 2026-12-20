@@ -14,6 +14,10 @@ export enum GameEvent {
     RestartRequested = 'restart-requested',
     /** UI yêu cầu về menu chính. */
     MenuRequested = 'menu-requested',
+    /** Người chơi bấm nút hoặc phím lướt. GameController quyết định có cho lướt không. */
+    DashRequested = 'dash-requested',
+    /** Hồi chiêu lướt thay đổi. Tham số: ready (number, 0 là vừa lướt xong, 1 là sẵn sàng). */
+    DashCooldownChanged = 'dash-cooldown-changed',
 
     // Sự kiện phục vụ âm thanh và hiệu ứng. Vị trí là toạ độ cục bộ của Canvas.
     /** Một viên đạn được bắn. Tham số: position (Vec3), playerOwned (boolean). */
@@ -24,6 +28,8 @@ export enum GameEvent {
     EnemyDied = 'enemy-died',
     /** Người chơi bị mất máu. Tham số: position (Vec3). */
     PlayerDamaged = 'player-damaged',
+    /** Người chơi vừa lướt. Tham số: from (Vec3), to (Vec3). */
+    PlayerDashed = 'player-dashed',
 }
 
 /**

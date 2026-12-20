@@ -20,6 +20,7 @@ const ENEMY_COLOR = new Color(255, 90, 70, 255);
 /** Dùng khi sự kiện kẻ địch chết không kèm màu. */
 const DEFAULT_DEATH_COLOR = new Color(255, 170, 40, 255);
 const HURT_COLOR = new Color(90, 160, 255, 255);
+const DASH_COLOR = new Color(90, 170, 255, 255);
 
 /**
  * Hiệu ứng hạt đơn giản (tia lửa, nổ, vòng sóng) và rung camera. Chỉ lắng nghe
@@ -47,6 +48,7 @@ export class Vfx extends Component {
         gameEvents.on(GameEvent.BulletHit, this.onBulletHit, this);
         gameEvents.on(GameEvent.EnemyDied, this.onEnemyDied, this);
         gameEvents.on(GameEvent.PlayerDamaged, this.onPlayerDamaged, this);
+        gameEvents.on(GameEvent.PlayerDashed, this.onPlayerDashed, this);
         gameEvents.on(GameEvent.MatchStarted, this.clear, this);
     }
 
@@ -91,6 +93,17 @@ export class Vfx extends Component {
     private onPlayerDamaged(position: Vec3): void {
         this.burst(position, HURT_COLOR, 12, 220, 0.4, 8, 2);
         this.shakeTime = this.shakeDuration;
+    }
+
+    /** Vệt bóng mờ dọc đường lướt: gần điểm xuất phát thì to và tồn tại lâu hơn. */
+    private onPlayerDashed(from: Vec3, to: Vec3): void {
+        const steps = 8;
+        for (let i = 0; i < steps; i++) {
+            const t = i / (steps - 1);
+            const at = new Vec3(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, 0);
+            this.spawn(at, 0, 0, 0.18 + 0.2 * (1 - t), 34, 6, DASH_COLOR);
+        }
+        this.burst(from, DASH_COLOR, 6, 140, 0.25, 7, 1);
     }
 
     /** Bắn count hạt toả đều mọi hướng từ position. */

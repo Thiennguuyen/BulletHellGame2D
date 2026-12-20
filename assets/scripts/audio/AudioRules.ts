@@ -18,6 +18,7 @@ export const EventSounds: Partial<Record<GameEvent, SoundRule>> = {
     [GameEvent.BulletHit]: (_position, playerOwned: boolean) => (playerOwned ? AudioId.SfxHit : null),
     [GameEvent.EnemyDied]: () => AudioId.SfxExplode,
     [GameEvent.PlayerDamaged]: () => AudioId.SfxPlayerHurt,
+    [GameEvent.PlayerDashed]: () => AudioId.SfxDash,
     // Tham số: survived
     [GameEvent.MatchEnded]: (survived: boolean) => (survived ? AudioId.JingleWin : AudioId.JingleLose),
 };

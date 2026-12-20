@@ -5,6 +5,8 @@ export interface Target {
     readonly position: Readonly<Vec3>;
     readonly radius: number;
     readonly isAlive: boolean;
+    /** false: tạm thời không trúng đạn (ví dụ đang lướt). Bỏ trống nghĩa là luôn trúng được. */
+    readonly isHittable?: boolean;
     takeDamage(amount: number): void;
 }
 
@@ -46,7 +48,7 @@ export class TargetRegistry {
         let hitT = Infinity;
 
         this.targets.forEach((target) => {
-            if (!target.isAlive) return;
+            if (!target.isAlive || target.isHittable === false) return;
             // t: vị trí hình chiếu của tâm mục tiêu lên đoạn from->to, giới hạn trong [0, 1].
             const px = target.position.x - from.x;
             const py = target.position.y - from.y;
